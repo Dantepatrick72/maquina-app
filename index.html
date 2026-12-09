@@ -477,45 +477,125 @@ function iconSVGStart(key, color){
   return `<svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" stroke="${color}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
 }
 
-const DAY_EXERCISES = {
-  mon: [
-    { icon:"benchpress", name:"Press de banca", detail:"4 series x 8-10 reps" },
-    { icon:"row", name:"Remo con mancuerna", detail:"4 series x 10 reps por lado" },
-    { icon:"shoulderpress", name:"Press militar", detail:"3 series x 10 reps" },
-    { icon:"curl", name:"Curl de bíceps", detail:"3 series x 12 reps" },
-    { icon:"pullup", name:"Dominadas", detail:"4 series al fallo · meta: llegar a 15 en 1 min (hoy 9)" },
-    { icon:"dipbars", name:"Fondos de tríceps", detail:"3 series x 12 reps" },
-  ],
+// Cardio/swim days don't need exercise variety the way gym days do — they stay
+// consistent so the numeric goals (2400m, 50m) stay comparable week to week.
+const CARDIO_EXERCISES = {
   tue: [
     { icon:"run", name:"Calentamiento", detail:"5 min trote suave" },
     { icon:"run", name:"Series", detail:"3-4 x 400 m a ritmo objetivo · 90 seg trote suave de descanso · busca bajar tu 2400 m de 10:00 a 9:00" },
     { icon:"run", name:"Enfriamiento", detail:"5 min caminar + estirar piernas" },
-  ],
-  wed: [
-    { icon:"squat", name:"Sentadilla", detail:"4 series x 10 reps" },
-    { icon:"lunge", name:"Zancadas", detail:"3 series x 12 reps por pierna" },
-    { icon:"deadlift", name:"Peso muerto rumano", detail:"3 series x 10 reps" },
-    { icon:"calfraise", name:"Elevación de talones", detail:"3 series x 15 reps" },
-    { icon:"hipthrust", name:"Puente de glúteo", detail:"3 series x 12 reps" },
   ],
   thu: [
     { icon:"swim", name:"Calentamiento", detail:"200 m suave, estilo libre" },
     { icon:"swim", name:"Técnica y velocidad", detail:"6 x 25 m rápido (salida/viraje) · 30 seg descanso · trabaja tu reto de 50 m en 45 seg" },
     { icon:"swim", name:"Enfriamiento", detail:"100 m suave" },
   ],
-  fri: [
-    { icon:"burpee", name:"Burpees", detail:"30 seg" },
-    { icon:"mtnclimb", name:"Mountain climbers", detail:"30 seg" },
-    { icon:"jjack", name:"Jumping jacks", detail:"30 seg" },
-    { icon:"jumpsquat", name:"Sentadilla con salto", detail:"30 seg" },
-    { icon:"plank", name:"Plancha", detail:"30-45 seg" },
-    { icon:"crunch", name:"Abdominales", detail:"30 seg · meta: llegar a 60 en 1 min (hoy 50)" },
-  ],
   sat: [
     { icon:"run", name:"Opción A: Carrera larga", detail:"30-40 min a ritmo cómodo" },
     { icon:"swim", name:"Opción B: Natación resistencia", detail:"500-800 m continuos, alterna estilos" },
   ],
 };
+
+// Gym days rotate through these 3 variant blocks every 4 semanas (mesociclo) so el cuerpo
+// no se estanca — mismo patrón de movimiento, distinto ejercicio/estímulo cada bloque.
+const GYM_BLOCKS = [
+  { // Bloque A — semanas 1-4 (y 13-16, 25-28...)
+    mon: [
+      { icon:"benchpress", name:"Press de banca", detail:"4 series x 8-10 reps" },
+      { icon:"row", name:"Remo con mancuerna", detail:"4 series x 10 reps por lado" },
+      { icon:"shoulderpress", name:"Press militar", detail:"3 series x 10 reps" },
+      { icon:"curl", name:"Curl de bíceps", detail:"3 series x 12 reps" },
+      { icon:"pullup", name:"Dominadas", detail:"4 series al fallo · meta: llegar a 15 en 1 min (hoy 9)" },
+      { icon:"dipbars", name:"Fondos de tríceps", detail:"3 series x 12 reps" },
+    ],
+    wed: [
+      { icon:"squat", name:"Sentadilla", detail:"4 series x 10 reps" },
+      { icon:"lunge", name:"Zancadas", detail:"3 series x 12 reps por pierna" },
+      { icon:"deadlift", name:"Peso muerto rumano", detail:"3 series x 10 reps" },
+      { icon:"calfraise", name:"Elevación de talones", detail:"3 series x 15 reps" },
+      { icon:"hipthrust", name:"Puente de glúteo", detail:"3 series x 12 reps" },
+    ],
+    fri: [
+      { icon:"burpee", name:"Burpees", detail:"30 seg" },
+      { icon:"mtnclimb", name:"Mountain climbers", detail:"30 seg" },
+      { icon:"jjack", name:"Jumping jacks", detail:"30 seg" },
+      { icon:"jumpsquat", name:"Sentadilla con salto", detail:"30 seg" },
+      { icon:"plank", name:"Plancha", detail:"30-45 seg" },
+      { icon:"crunch", name:"Abdominales", detail:"30 seg · meta: llegar a 60 en 1 min (hoy 50)" },
+    ],
+  },
+  { // Bloque B — semanas 5-8
+    mon: [
+      { icon:"benchpress", name:"Press inclinado con mancuernas", detail:"4 series x 8-10 reps" },
+      { icon:"row", name:"Remo en banda o polea", detail:"4 series x 12 reps" },
+      { icon:"shoulderpress", name:"Press Arnold", detail:"3 series x 10 reps" },
+      { icon:"curl", name:"Curl martillo", detail:"3 series x 12 reps" },
+      { icon:"pullup", name:"Dominadas", detail:"4 series al fallo · meta: 15 en 1 min (hoy 9)" },
+      { icon:"dipbars", name:"Fondos en banco", detail:"3 series x 15 reps" },
+    ],
+    wed: [
+      { icon:"squat", name:"Sentadilla búlgara", detail:"3 series x 10 reps por pierna" },
+      { icon:"lunge", name:"Zancadas caminando", detail:"3 series x 14 pasos" },
+      { icon:"deadlift", name:"Peso muerto a una pierna", detail:"3 series x 8 reps por lado" },
+      { icon:"calfraise", name:"Elevación de talones a una pierna", detail:"3 series x 12 reps por lado" },
+      { icon:"hipthrust", name:"Hip thrust con pausa", detail:"3 series x 12 reps" },
+    ],
+    fri: [
+      { icon:"burpee", name:"Burpee con salto", detail:"30 seg" },
+      { icon:"mtnclimb", name:"Mountain climbers cruzados", detail:"30 seg" },
+      { icon:"jjack", name:"Jumping jacks", detail:"40 seg" },
+      { icon:"jumpsquat", name:"Sentadilla con salto", detail:"40 seg" },
+      { icon:"plank", name:"Plancha con toque de hombro", detail:"30-45 seg" },
+      { icon:"crunch", name:"Abdominales bicicleta", detail:"40 seg · meta: 60 en 1 min (hoy 50)" },
+    ],
+  },
+  { // Bloque C — semanas 9-12
+    mon: [
+      { icon:"benchpress", name:"Press banca agarre cerrado", detail:"4 series x 8 reps" },
+      { icon:"row", name:"Remo invertido", detail:"4 series x 10 reps" },
+      { icon:"shoulderpress", name:"Press militar con mancuernas", detail:"3 series x 10 reps" },
+      { icon:"curl", name:"Curl 21s", detail:"3 series" },
+      { icon:"pullup", name:"Dominadas", detail:"4 series al fallo · meta: 15 en 1 min (hoy 9)" },
+      { icon:"dipbars", name:"Fondos lastrados (o más reps)", detail:"3 series x 10-15 reps" },
+    ],
+    wed: [
+      { icon:"squat", name:"Sentadilla goblet", detail:"4 series x 12 reps" },
+      { icon:"lunge", name:"Zancada reversa", detail:"3 series x 12 reps por pierna" },
+      { icon:"deadlift", name:"Peso muerto convencional", detail:"3 series x 8 reps" },
+      { icon:"calfraise", name:"Elevación de talones", detail:"4 series x 15 reps" },
+      { icon:"hipthrust", name:"Hip thrust a una pierna", detail:"3 series x 10 reps por lado" },
+    ],
+    fri: [
+      { icon:"burpee", name:"Burpee (foco en técnica, sin prisa)", detail:"30 seg" },
+      { icon:"mtnclimb", name:"Mountain climbers lentos", detail:"40 seg" },
+      { icon:"jjack", name:"Jumping jacks + sentadilla", detail:"40 seg" },
+      { icon:"jumpsquat", name:"Salto al cajón o sentadilla salto alto", detail:"30 seg" },
+      { icon:"plank", name:"Plancha lateral (ambos lados)", detail:"30 seg por lado" },
+      { icon:"crunch", name:"Abdominales en V", detail:"30 seg · meta: 60 en 1 min (hoy 50)" },
+    ],
+  },
+];
+
+const PROGRESSION_NOTES = {
+  1: "Semana 1 de este bloque: aprende bien la técnica de cada ejercicio nuevo, con un esfuerzo moderado (deja 2-3 reps en reserva).",
+  2: "Semana 2: misma rutina, ahora sube un poco el peso o una repetición extra por serie respecto a la semana pasada.",
+  3: "Semana 3: la más exigente del bloque — busca tu peso más alto manteniendo buena técnica.",
+  4: "Semana 4: descarga. Baja el peso ~20% y relájate un poco — es para que tu cuerpo recupere antes de rotar a ejercicios nuevos la próxima semana.",
+};
+function getWeekInfo(){
+  const start = new Date(DATA.profile.startDate+"T00:00:00");
+  const now = new Date(todayStr()+"T00:00:00");
+  const diffDays = Math.floor((now-start)/(1000*60*60*24));
+  const weekNumber = Math.max(1, Math.floor(diffDays/7) + 1);
+  const weekInBlock = ((weekNumber-1) % 4) + 1;
+  const blockIndex = Math.floor((weekNumber-1)/4) % GYM_BLOCKS.length;
+  return { weekNumber, weekInBlock, blockIndex };
+}
+function getDayExercises(dayKey){
+  if(CARDIO_EXERCISES[dayKey]) return CARDIO_EXERCISES[dayKey];
+  const { blockIndex } = getWeekInfo();
+  return GYM_BLOCKS[blockIndex][dayKey] || [];
+}
 
 const TYPE_META = {
   gym:   { emoji:"🏋️", label:"Gimnasio", color:"var(--amber)", bg:"rgba(245,158,11,.15)" },
@@ -808,12 +888,17 @@ function fixGoalBaseline(id){
 function openDayDetail(key){
   const plan = WEEK_PLAN.find(p=>p.key===key);
   if(!plan) return;
-  const blocks = DAY_EXERCISES[key] || [];
+  const blocks = getDayExercises(key);
   const m = TYPE_META[plan.type];
   document.getElementById("dayDetailTitle").textContent = `${plan.label} · ${plan.title}`;
   document.getElementById("dayDetailSubtitle").textContent = plan.desc;
   const coachHtml = plan.coach ? `<div class="coach-note">🧑‍🏫 ${plan.coach}</div>` : "";
-  document.getElementById("dayDetailList").innerHTML = coachHtml + blocks.map(ex=>{
+  let progressHtml = "";
+  if(plan.type==="gym"){
+    const { weekNumber, weekInBlock, blockIndex } = getWeekInfo();
+    progressHtml = `<div class="coach-note">📈 Semana ${weekNumber} · Bloque ${blockIndex+1} de ${GYM_BLOCKS.length} · ${PROGRESSION_NOTES[weekInBlock]}</div>`;
+  }
+  document.getElementById("dayDetailList").innerHTML = coachHtml + progressHtml + blocks.map(ex=>{
     const hasStart = !!EX_ICON_START[ex.icon];
     const iconHtml = hasStart
       ? `<div class="ex-icon-pair">
